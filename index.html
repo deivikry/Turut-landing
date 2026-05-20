@@ -1,0 +1,878 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TURUT — App de Turismo Sorpresa</title>
+
+  <!-- AOS Animation Library -->
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --purple-deep:    #0d0518;
+      --purple-dark:    #130a2a;
+      --purple-mid:     #1e0f45;
+      --purple-accent:  #7c3aed;
+      --purple-bright:  #a855f7;
+      --purple-glow:    #c084fc;
+      --neon-pink:      #e040fb;
+      --neon-cyan:      #00e5ff;
+      --gold:           #f59e0b;
+      --gold-light:     #fcd34d;
+      --white:          #f8f4ff;
+      --gray-light:     #c4b5d8;
+      --card-bg:        rgba(30, 15, 69, 0.6);
+      --card-border:    rgba(168, 85, 247, 0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--purple-deep);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--purple-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--purple-accent); border-radius: 3px; }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.8rem 2rem;
+      background: rgba(13,5,24,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+    /* ─── Navbar: logo imagen ─── */
+    .nav-logo-link { display: inline-block; line-height: 0; text-decoration: none; }
+    .nav-logo { height: 44px; width: auto; display: block; }
+
+    /* ─── Hero: solo wordmark TURUT ─── */
+    .turut-logo-word {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(3rem, 14vw, 5.5rem);
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin: 0;
+      text-shadow:
+        0 1px 0 rgba(255,255,255,0.9),
+        0 0 24px rgba(255,255,255,0.25),
+        0 4px 12px rgba(0,0,0,0.45);
+      filter: drop-shadow(0 0 40px rgba(168,85,247,0.55));
+      animation: logoPulse 4s ease-in-out infinite;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.72rem; letter-spacing: 0.12em;
+      color: var(--gray-light); text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--purple-glow); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 6rem 2rem 4rem;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 30%, rgba(124,58,237,0.28) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 70%, rgba(224,64,251,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 20% 80%, rgba(0,229,255,0.06) 0%, transparent 55%),
+        var(--purple-deep);
+    }
+    /* animated grid lines */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.08) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridDrift 30s linear infinite;
+    }
+    @keyframes gridDrift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 1.5rem; max-width: 820px;
+    }
+
+    @keyframes logoPulse {
+      0%,100% { filter: drop-shadow(0 0 40px rgba(168,85,247,0.7)); }
+      50%      { filter: drop-shadow(0 0 70px rgba(192,132,252,0.95)); }
+    }
+
+    .hero-tag {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem; letter-spacing: 0.25em;
+      color: var(--purple-glow); background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(168,85,247,0.35);
+      padding: 0.35rem 1rem; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.4rem, 8vw, 5rem);
+      font-weight: 900; line-height: 1.05;
+      background: linear-gradient(135deg, #fff 20%, var(--purple-glow) 60%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      color: var(--gray-light); max-width: 560px; line-height: 1.6;
+      font-weight: 400;
+    }
+
+    /* ─── CTA BUTTON (PROBAR AHORA) ─── */
+    /* ⚠️  AISLADO: Comenta el bloque .btn-probar para desactivar el botón */
+    .btn-probar {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-family: 'Orbitron', monospace; font-size: 0.85rem;
+      letter-spacing: 0.12em; font-weight: 700;
+      color: var(--purple-deep);
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      padding: 0.9rem 2.2rem; border-radius: 8px;
+      border: none; cursor: pointer; text-decoration: none;
+      box-shadow: 0 0 30px rgba(245,158,11,0.45), 0 4px 20px rgba(0,0,0,0.4);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .btn-probar:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 50px rgba(245,158,11,0.65), 0 8px 28px rgba(0,0,0,0.5);
+    }
+    .btn-probar svg { width: 18px; height: 18px; flex-shrink: 0; }
+    /* FIN bloque .btn-probar */
+
+    /* ─── SCROLL INDICATOR ─── */
+    .scroll-hint {
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      font-size: 0.7rem; letter-spacing: 0.2em; color: var(--gray-light);
+      opacity: 0.6; animation: bounce 2.5s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(6px); }
+    }
+    .scroll-hint svg { width: 20px; height: 20px; }
+
+    /* ─── SECTIONS COMMON ─── */
+    section {
+      position: relative; z-index: 1;
+      padding: 6rem 2rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .section-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem; letter-spacing: 0.3em;
+      color: var(--purple-bright); text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 900; line-height: 1.15;
+      background: linear-gradient(120deg, var(--white) 30%, var(--purple-glow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.8rem;
+    }
+    .section-divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--purple-accent), var(--neon-pink));
+      border-radius: 2px; margin-bottom: 2.4rem;
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      border-color: rgba(168,85,247,0.55);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(124,58,237,0.25);
+    }
+
+    /* ─── 1. PROBLEMA ─── */
+    #problema { background: linear-gradient(180deg, transparent, rgba(30,15,69,0.4) 50%, transparent); }
+
+    .problema-layout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3rem; align-items: center;
+    }
+    .problema-text p {
+      font-size: 1.1rem; line-height: 1.8;
+      color: var(--gray-light); margin-bottom: 1.2rem;
+    }
+    .problema-text p strong { color: var(--neon-pink); }
+
+    .alert-card {
+      border-color: rgba(224,64,251,0.35) !important;
+      text-align: center; padding: 2.8rem;
+    }
+    .alert-icon {
+      width: 70px; height: 70px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(224,64,251,0.2), rgba(124,58,237,0.2));
+      border: 2px solid rgba(224,64,251,0.4);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.4rem; font-size: 2rem;
+    }
+    .alert-card h3 {
+      font-family: 'Orbitron', monospace; font-size: 1rem;
+      color: var(--neon-pink); margin-bottom: 0.8rem; letter-spacing: 0.05em;
+    }
+    .alert-card p { color: var(--gray-light); font-size: 1rem; line-height: 1.65; }
+    .highlight-quote {
+      margin-top: 1.2rem;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.9rem;
+      color: var(--white);
+      background: rgba(224,64,251,0.1);
+      border-left: 3px solid var(--neon-pink);
+      padding: 0.8rem 1.2rem; border-radius: 0 8px 8px 0;
+    }
+
+    /* ─── 2. JUSTIFICACIÓN & METODOLOGÍA ─── */
+    #metodologia {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 50%, rgba(124,58,237,0.1) 0%, transparent 70%);
+    }
+
+    .metodo-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2rem; margin-bottom: 3rem;
+    }
+    .metodo-card { padding: 2.2rem; }
+    .metodo-card .num {
+      font-family: 'Orbitron', monospace; font-size: 3rem; font-weight: 900;
+      color: rgba(168,85,247,0.15); line-height: 1;
+      margin-bottom: 0.6rem;
+    }
+    .metodo-card h3 {
+      font-family: 'Orbitron', monospace; font-size: 0.9rem;
+      color: var(--purple-glow); letter-spacing: 0.1em; margin-bottom: 0.8rem;
+    }
+    .metodo-card p { color: var(--gray-light); font-size: 1rem; line-height: 1.7; }
+
+    /* Pipeline */
+    .pipeline-title {
+      font-family: 'Orbitron', monospace; font-size: 0.75rem;
+      letter-spacing: 0.2em; color: var(--purple-bright);
+      text-transform: uppercase; margin-bottom: 1.6rem; text-align: center;
+    }
+    .pipeline {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 0; justify-content: center;
+    }
+    .pipe-step {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.5rem; padding: 1.4rem 1.2rem;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 12px; text-align: center; flex: 1; min-width: 120px;
+      transition: border-color 0.3s;
+    }
+    .pipe-step:hover { border-color: rgba(168,85,247,0.5); }
+    .pipe-icon { font-size: 1.7rem; }
+    .pipe-label {
+      font-family: 'Orbitron', monospace; font-size: 0.6rem;
+      letter-spacing: 0.12em; color: var(--purple-glow);
+      text-transform: uppercase; line-height: 1.4;
+    }
+    .pipe-arrow {
+      color: rgba(168,85,247,0.4); font-size: 1.3rem;
+      padding: 0 0.3rem; flex-shrink: 0;
+    }
+
+    /* ─── 3. OBJETIVOS ─── */
+    #objetivos {
+      background: linear-gradient(180deg, transparent, rgba(19,10,42,0.5) 50%, transparent);
+    }
+
+    .objetivos-layout {
+      display: grid; grid-template-columns: 1fr 1.4fr;
+      gap: 3rem; align-items: start;
+    }
+    .obj-general {
+      border-color: rgba(0,229,255,0.25) !important;
+      padding: 2.4rem;
+    }
+    .obj-general-label {
+      font-family: 'Orbitron', monospace; font-size: 0.65rem;
+      letter-spacing: 0.2em; color: var(--neon-cyan); margin-bottom: 0.8rem;
+    }
+    .obj-general p { font-size: 1.05rem; line-height: 1.75; color: var(--gray-light); }
+    .obj-general p strong { color: var(--neon-cyan); }
+
+    .obj-especificos { display: flex; flex-direction: column; gap: 1rem; }
+    .obj-item {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1.2rem 1.4rem;
+      border-color: rgba(168,85,247,0.2) !important;
+    }
+    .obj-dot {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--purple-accent), var(--purple-bright));
+      color: white; box-shadow: 0 0 12px rgba(124,58,237,0.5);
+    }
+    .obj-item p { font-size: 1rem; line-height: 1.6; color: var(--gray-light); }
+    .obj-item p strong { color: var(--white); }
+
+    /* Referentes teóricos */
+    .referentes-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem; margin-top: 3rem;
+    }
+    .ref-chip {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 1rem 1.2rem;
+      background: rgba(124,58,237,0.08);
+      border: 1px solid rgba(168,85,247,0.18);
+      border-radius: 10px;
+      font-size: 0.9rem; color: var(--gray-light); line-height: 1.4;
+      transition: border-color 0.3s;
+    }
+    .ref-chip:hover { border-color: rgba(168,85,247,0.4); }
+    .ref-chip span:first-child { font-size: 1.3rem; flex-shrink: 0; }
+
+    /* ─── 4. RESULTADOS ─── */
+    #resultados {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(245,158,11,0.07) 0%, transparent 65%);
+    }
+
+    .resultados-layout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2.5rem; align-items: start;
+    }
+
+    .res-list { display: flex; flex-direction: column; gap: 1rem; }
+    .res-item {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1.3rem 1.5rem;
+      border-color: rgba(245,158,11,0.2) !important;
+    }
+    .check-icon {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.4);
+      color: var(--gold); font-size: 0.9rem;
+    }
+    .res-item p { font-size: 1rem; line-height: 1.6; color: var(--gray-light); }
+    .res-item p strong { color: var(--white); }
+
+    /* Metrics */
+    .metrics-stack { display: flex; flex-direction: column; gap: 1rem; }
+    .metric-card { padding: 1.6rem 2rem; }
+    .metric-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.7rem;
+    }
+    .metric-top span:first-child {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.95rem; color: var(--gray-light); font-weight: 500;
+    }
+    .metric-pct {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem; font-weight: 700; color: var(--gold);
+    }
+    .metric-bar-wrap {
+      height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px;
+      overflow: hidden;
+    }
+    .metric-bar {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--purple-bright));
+      transition: width 1.5s ease;
+    }
+
+    /* User Flow */
+    .flow-title {
+      font-family: 'Orbitron', monospace; font-size: 0.75rem;
+      letter-spacing: 0.2em; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 1.5rem; text-align: center;
+    }
+    .user-flow {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; align-items: center; gap: 0.3rem;
+      margin-top: 2.5rem;
+    }
+    .flow-step {
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.2);
+      padding: 1.1rem 1.5rem; border-radius: 12px;
+      font-size: 0.82rem; color: var(--gold); font-weight: 600;
+      letter-spacing: 0.05em; text-align: center;
+    }
+    .flow-step span:first-child { font-size: 1.6rem; }
+    .flow-arrow { color: rgba(245,158,11,0.35); font-size: 1.2rem; }
+
+    /* Donut chart (CSS only) */
+    .chart-wrap { text-align: center; margin-top: 3rem; }
+    .chart-title {
+      font-family: 'Orbitron', monospace; font-size: 0.7rem;
+      letter-spacing: 0.2em; color: var(--purple-glow);
+      text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+    .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 1.2rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--gray-light); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ─── KEYWORDS ─── */
+    #keywords {
+      padding: 3rem 2rem;
+      border-top: 1px solid var(--card-border);
+    }
+    .kw-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .kw-pill {
+      font-family: 'Orbitron', monospace; font-size: 0.7rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.55rem 1.4rem; border-radius: 999px;
+      border: 1px solid rgba(168,85,247,0.3);
+      color: var(--purple-glow);
+      background: rgba(124,58,237,0.1);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .kw-pill:hover {
+      background: rgba(124,58,237,0.25); border-color: var(--purple-bright);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center; padding: 2rem;
+      font-size: 0.82rem; color: rgba(196,181,216,0.4);
+      border-top: 1px solid rgba(124,58,237,0.1);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav { padding: 0.8rem 1rem; }
+      .nav-links { gap: 1rem; }
+      .nav-links a { font-size: 0.62rem; }
+
+      .problema-layout,
+      .metodo-grid,
+      .objetivos-layout,
+      .resultados-layout { grid-template-columns: 1fr; }
+
+      .pipe-arrow { display: none; }
+      .pipeline { gap: 0.6rem; }
+      .pipe-step { min-width: 90px; padding: 1rem; }
+
+      .flow-arrow { display: none; }
+
+      .hero { padding-top: 5rem; }
+    }
+
+    @media (max-width: 480px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav>
+  <a href="#inicio" class="nav-logo-link" aria-label="TURUT — inicio">
+    <img src="turut_neon_logo.png" alt="TURUT" class="nav-logo" />
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problema">Problemática</a></li>
+    <li><a href="#metodologia">Metodología</a></li>
+    <li><a href="#objetivos">Objetivos</a></li>
+    <li><a href="#resultados">Resultados</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <span class="section-label" data-aos="fade-down" data-aos-delay="100">App de Turismo Sorpresa · Ibagué</span>
+    <p class="turut-logo-word" data-aos="zoom-in" data-aos-delay="200">TURUT</p>
+    <h1 data-aos="fade-up" data-aos-delay="350">Descubre Ibagué<br/>sin perderte nada.</h1>
+    <p class="hero-sub" data-aos="fade-up" data-aos-delay="450">
+      TURUT conecta a los visitantes con experiencias turísticas, gastronómicas, culturales
+      y de naturaleza de forma rápida, intuitiva y sorpresiva.
+    </p>
+
+    <!-- ⚠️  INICIO bloque botón "Probar ahora" — comenta para desactivar -->
+    <a href="https://URL_DEL_PROYECTO_AQUI" target="_blank" rel="noopener" class="btn-probar"
+       data-aos="fade-up" data-aos-delay="550">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" />
+      </svg>
+      Probar Ahora
+    </a>
+    <!-- ⚠️  FIN bloque botón "Probar ahora" -->
+
+    <div class="scroll-hint" data-aos="fade-up" data-aos-delay="650">
+      <span>SCROLL</span>
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 1. PROBLEMÁTICA ══════════ -->
+<section id="problema">
+  <div class="container">
+    <p class="section-label" data-aos="fade-right">01 / Problemática</p>
+    <h2 class="section-title" data-aos="fade-right" data-aos-delay="80">El problema que<br/>TURUT resuelve</h2>
+    <div class="section-divider" data-aos="fade-right" data-aos-delay="120"></div>
+
+    <div class="problema-layout">
+      <!-- Texto -->
+      <div class="problema-text" data-aos="fade-right" data-aos-delay="200">
+        <p>
+          Ibagué posee una <strong>rica oferta turística</strong> —naturaleza, gastronomía, cultura,
+          aventura— que permanece en gran medida <strong>invisible para sus visitantes</strong>.
+        </p>
+        <p>
+          La desinformación fragmentada y la ausencia de una herramienta centralizada generan
+          la percepción errónea de que <strong>"no hay nada para hacer"</strong> en la ciudad,
+          impactando directamente la economía local y los emprendimientos turísticos.
+        </p>
+        <p>
+          Los turistas invierten tiempo valioso buscando actividades en múltiples fuentes,
+          sin encontrar una solución ágil, personalizada y confiable que los conecte con
+          la verdadera esencia de Ibagué.
+        </p>
+      </div>
+      <!-- Tarjeta alerta -->
+      <div data-aos="zoom-in-left" data-aos-delay="300">
+        <div class="card alert-card">
+          <div class="alert-icon">⚠️</div>
+          <h3>Problema Central</h3>
+          <p>
+            Existe desinformación sobre la oferta turística de Ibagué, generando la
+            percepción de que no existe suficiente actividad en la ciudad.
+          </p>
+          <div class="highlight-quote">
+            "No hay nada para hacer aquí" — percepción que TURUT quiere eliminar.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 2. JUSTIFICACIÓN & METODOLOGÍA ══════════ -->
+<section id="metodologia">
+  <div class="container">
+    <p class="section-label" data-aos="fade-right">02 / Justificación & Metodología</p>
+    <h2 class="section-title" data-aos="fade-right" data-aos-delay="80">Por qué TURUT y<br/>cómo lo construimos</h2>
+    <div class="section-divider" data-aos="fade-right" data-aos-delay="120"></div>
+
+    <div class="metodo-grid">
+      <!-- Justificación -->
+      <div class="card metodo-card" data-aos="zoom-in-right" data-aos-delay="200">
+        <div class="num">01</div>
+        <h3>Justificación</h3>
+        <p>
+          TURUT busca transformar la imagen turística de Ibagué mediante tecnología
+          e innovación digital. Aumenta la visibilidad de establecimientos, experiencias
+          y destinos locales, impulsando la economía naranja y el desarrollo sostenible
+          de la región.
+        </p>
+      </div>
+      <!-- Fundamento teórico -->
+      <div class="card metodo-card" data-aos="zoom-in-left" data-aos-delay="260">
+        <div class="num">02</div>
+        <h3>Fundamento</h3>
+        <p>
+          El proyecto se apoya en turismo inteligente, marketing de destinos, UX móvil
+          y economía naranja. Cada decisión de diseño responde a principios de
+          experiencia de usuario orientados a la retención y el deleite.
+        </p>
+      </div>
+    </div>
+
+    <!-- Pipeline metodológico -->
+    <p class="pipeline-title" data-aos="fade-up">Proceso de Desarrollo</p>
+    <div class="pipeline">
+      <div class="pipe-step card" data-aos="zoom-in-up" data-aos-delay="100">
+        <span class="pipe-icon">🔍</span>
+        <span class="pipe-label">Investigación<br/>y análisis</span>
+      </div>
+      <span class="pipe-arrow" data-aos="fade-up" data-aos-delay="140">→</span>
+      <div class="pipe-step card" data-aos="zoom-in-up" data-aos-delay="180">
+        <span class="pipe-icon">🎨</span>
+        <span class="pipe-label">Diseño<br/>de la app</span>
+      </div>
+      <span class="pipe-arrow" data-aos="fade-up" data-aos-delay="220">→</span>
+      <div class="pipe-step card" data-aos="zoom-in-up" data-aos-delay="260">
+        <span class="pipe-icon">💻</span>
+        <span class="pipe-label">Desarrollo</span>
+      </div>
+      <span class="pipe-arrow" data-aos="fade-up" data-aos-delay="300">→</span>
+      <div class="pipe-step card" data-aos="zoom-in-up" data-aos-delay="340">
+        <span class="pipe-icon">🧪</span>
+        <span class="pipe-label">Pruebas y<br/>validación</span>
+      </div>
+      <span class="pipe-arrow" data-aos="fade-up" data-aos-delay="380">→</span>
+      <div class="pipe-step card" data-aos="zoom-in-up" data-aos-delay="420">
+        <span class="pipe-icon">🚀</span>
+        <span class="pipe-label">Lanzamiento<br/>y mejora</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 3. OBJETIVOS ══════════ -->
+<section id="objetivos">
+  <div class="container">
+    <p class="section-label" data-aos="fade-right">03 / Objetivos</p>
+    <h2 class="section-title" data-aos="fade-right" data-aos-delay="80">Qué buscamos<br/>con TURUT</h2>
+    <div class="section-divider" data-aos="fade-right" data-aos-delay="120"></div>
+
+    <div class="objetivos-layout">
+      <!-- Objetivo general -->
+      <div data-aos="zoom-in-right" data-aos-delay="200">
+        <div class="card obj-general">
+          <p class="obj-general-label">Objetivo General</p>
+          <p>
+            Visibilizar los diferentes <strong>establecimientos y experiencias turísticas</strong>
+            de la ciudad de Ibagué mediante una aplicación móvil de turismo sorpresa.
+          </p>
+        </div>
+
+        <!-- Referentes teóricos -->
+        <div data-aos="fade-up" data-aos-delay="350">
+          <p class="section-label" style="margin-top:2.5rem">Referentes Teóricos</p>
+          <div class="referentes-grid">
+            <div class="ref-chip"><span>🌐</span><span>Turismo inteligente y transformación digital</span></div>
+            <div class="ref-chip"><span>📍</span><span>Marketing turístico y posicionamiento</span></div>
+            <div class="ref-chip"><span>📱</span><span>UX en aplicaciones móviles</span></div>
+            <div class="ref-chip"><span>🎨</span><span>Economía naranja y desarrollo local</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Objetivos específicos -->
+      <div class="obj-especificos" data-aos="fade-left" data-aos-delay="200">
+        <p class="section-label">Objetivos Específicos</p>
+
+        <div class="card obj-item" data-aos="zoom-in-left" data-aos-delay="250">
+          <div class="obj-dot">01</div>
+          <p><strong>Promover</strong> los atractivos turísticos de Ibagué a través de la plataforma digital.</p>
+        </div>
+        <div class="card obj-item" data-aos="zoom-in-left" data-aos-delay="310">
+          <div class="obj-dot">02</div>
+          <p><strong>Conectar</strong> usuarios con experiencias personalizadas según sus intereses y preferencias.</p>
+        </div>
+        <div class="card obj-item" data-aos="zoom-in-left" data-aos-delay="370">
+          <div class="obj-dot">03</div>
+          <p><strong>Incrementar</strong> la visibilidad de emprendimientos y negocios turísticos locales.</p>
+        </div>
+        <div class="card obj-item" data-aos="zoom-in-left" data-aos-delay="430">
+          <div class="obj-dot">04</div>
+          <p><strong>Fortalecer</strong> la percepción positiva del turismo en la ciudad de Ibagué.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 4. RESULTADOS ══════════ -->
+<section id="resultados">
+  <div class="container">
+    <p class="section-label" data-aos="fade-right">04 / Resultados Esperados</p>
+    <h2 class="section-title" data-aos="fade-right" data-aos-delay="80">El impacto que<br/>esperamos generar</h2>
+    <div class="section-divider" data-aos="fade-right" data-aos-delay="120"></div>
+
+    <div class="resultados-layout">
+      <!-- Lista de resultados -->
+      <div class="res-list">
+        <div class="card res-item" data-aos="zoom-in-right" data-aos-delay="150">
+          <div class="check-icon">✓</div>
+          <p><strong>Mayor visibilidad</strong> para emprendimientos turísticos de la región.</p>
+        </div>
+        <div class="card res-item" data-aos="zoom-in-right" data-aos-delay="220">
+          <div class="check-icon">✓</div>
+          <p><strong>Incremento en el descubrimiento</strong> de experiencias locales únicas.</p>
+        </div>
+        <div class="card res-item" data-aos="zoom-in-right" data-aos-delay="290">
+          <div class="check-icon">✓</div>
+          <p><strong>Fortalecimiento</strong> de la imagen turística de Ibagué a nivel regional.</p>
+        </div>
+        <div class="card res-item" data-aos="zoom-in-right" data-aos-delay="360">
+          <div class="check-icon">✓</div>
+          <p><strong>Innovación</strong> en el turismo digital regional con impacto sostenible.</p>
+        </div>
+
+        <!-- User flow -->
+        <p class="flow-title" data-aos="fade-up" data-aos-delay="400">Flujo de Uso</p>
+        <div class="user-flow" data-aos="fade-up" data-aos-delay="440">
+          <div class="flow-step"><span>👤</span><span>Usuario</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span>🔎</span><span>Explora</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span>🎁</span><span>Recibe<br/>sorpresa</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span>❤️</span><span>Disfruta<br/>experiencia</span></div>
+        </div>
+      </div>
+
+      <!-- Métricas de impacto -->
+      <div data-aos="zoom-in-left" data-aos-delay="200">
+        <p class="section-label" style="margin-bottom:1.2rem">Impacto Esperado</p>
+        <div class="metrics-stack">
+          <div class="card metric-card">
+            <div class="metric-top">
+              <span>Visibilidad de emprendimientos</span>
+              <span class="metric-pct">90%</span>
+            </div>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar" style="width:90%"></div>
+            </div>
+          </div>
+          <div class="card metric-card">
+            <div class="metric-top">
+              <span>Descubrimiento de experiencias</span>
+              <span class="metric-pct">85%</span>
+            </div>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar" style="width:85%"></div>
+            </div>
+          </div>
+          <div class="card metric-card">
+            <div class="metric-top">
+              <span>Experiencia de usuario (UX)</span>
+              <span class="metric-pct">95%</span>
+            </div>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar" style="width:95%"></div>
+            </div>
+          </div>
+          <div class="card metric-card">
+            <div class="metric-top">
+              <span>Imagen turística de Ibagué</span>
+              <span class="metric-pct">90%</span>
+            </div>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar" style="width:90%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferencias de usuario -->
+        <div class="chart-wrap" data-aos="fade-up" data-aos-delay="350">
+          <p class="chart-title">Preferencias de Usuarios</p>
+          <svg viewBox="0 0 200 200" width="180" xmlns="http://www.w3.org/2000/svg">
+            <!-- Naturaleza 45% -->
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#7c3aed" stroke-width="28"
+              stroke-dasharray="197.9 439.8" stroke-dashoffset="0" />
+            <!-- Cultura 25% -->
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#a855f7" stroke-width="28"
+              stroke-dasharray="109.9 527.8" stroke-dashoffset="-197.9" />
+            <!-- Aventura 20% -->
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#e040fb" stroke-width="28"
+              stroke-dasharray="87.9 549.8" stroke-dashoffset="-307.8" />
+            <!-- Gastronomía 10% -->
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#f59e0b" stroke-width="28"
+              stroke-dasharray="44 593.7" stroke-dashoffset="-395.7" />
+          </svg>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span>Naturaleza 45%</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#a855f7"></span>Cultura 25%</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#e040fb"></span>Aventura 20%</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Gastronomía 10%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ KEYWORDS ══════════ -->
+<section id="keywords">
+  <div class="container">
+    <div class="kw-row" data-aos="fade-up">
+      <span class="kw-pill">Turismo Sorpresa</span>
+      <span class="kw-pill">Turismo de Naturaleza</span>
+      <span class="kw-pill">Turismo Silver</span>
+      <span class="kw-pill">Ibagué</span>
+      <span class="kw-pill">Innovación Digital</span>
+      <span class="kw-pill">Economía Naranja</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <p>TURUT — App de Turismo Sorpresa · Programa AETH · Semillero Emprende 360</p>
+  <p style="margin-top:0.4rem">Docente: Juan Carlos &nbsp;·&nbsp; Ponentes: Shindy, Jhon, Deivi</p>
+</footer>
+
+<!-- ══════════ SCRIPTS ══════════ -->
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+  // ─── AOS ───
+  AOS.init({ duration: 700, once: true, easing: 'ease-out-quart', offset: 60 });
+
+  // ─── Animate metric bars on scroll ───
+  const bars = document.querySelectorAll('.metric-bar');
+  const targets = Array.from(bars).map(b => b.style.width);
+  bars.forEach(b => { b.style.width = '0'; });
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        bars.forEach((b, i) => { setTimeout(() => { b.style.width = targets[i]; }, i * 120); });
+        io.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const metricsEl = document.querySelector('.metrics-stack');
+  if (metricsEl) io.observe(metricsEl);
+</script>
+</body>
+</html>
+
